@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}CellLaptop{% endblock %}</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          boxShadow: {
+            soft: '0 12px 40px rgba(2,6,23,.10)',
+            glow: '0 0 0 1px rgba(148,163,184,.20), 0 18px 60px rgba(2,6,23,.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .bg-premium {
+      background:
+        radial-gradient(1200px 500px at 12% 10%, rgba(99,102,241,.25), transparent 55%),
+        radial-gradient(900px 500px at 88% 14%, rgba(16,185,129,.22), transparent 55%),
+        radial-gradient(900px 520px at 70% 95%, rgba(236,72,153,.18), transparent 55%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 45%, #f8fafc 100%);
+    }
+    .dark .bg-premium {
+      background:
+        radial-gradient(1200px 500px at 12% 10%, rgba(99,102,241,.30), transparent 55%),
+        radial-gradient(900px 500px at 88% 14%, rgba(16,185,129,.22), transparent 55%),
+        radial-gradient(900px 520px at 70% 95%, rgba(236,72,153,.20), transparent 55%),
+        linear-gradient(180deg, #020617 0%, #030712 45%, #020617 100%);
+    }
+
+    .glass {
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(148,163,184,.25);
+      backdrop-filter: blur(10px);
+    }
+    .dark .glass {
+      background: rgba(15,23,42,.62);
+      border-color: rgba(148,163,184,.18);
+    }
+
+    .chip{
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(148,163,184,.20);
+    }
+    .dark .chip{
+      background: rgba(15,23,42,.55);
+      border-color: rgba(148,163,184,.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    * { transition: all .2s ease; }
+  </style>
+</head>
+
+<body class="bg-premium min-h-screen text-slate-900 dark:text-slate-100">
+
+<header class="sticky top-0 z-50">
+  <div class="backdrop-blur-xl bg-white/70 dark:bg-slate-950/60 border-b border-slate-200/60 dark:border-slate-800/60">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
+
+      <a href="/" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-2xl btn-primary shadow-soft"></div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-lg">CellLaptop</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 -mt-1">Premium laptop store</div>
+        </div>
+      </a>
+
+      <div class="flex-1"></div>
+
+      <nav class="hidden md:flex items-center gap-2">
+        <a href="/" class="px-3 py-2 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60">Каталог</a>
+        <a href="{% url 'catalog:cart' %}" class="px-3 py-2 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60">Корзина</a>
+      </nav>
+
+      <!-- AUTH (красиво и всегда видно) -->
+      <div class="hidden md:flex items-center gap-2">
+        {% if user.is_authenticated %}
+          <div class="chip rounded-2xl px-3 py-2 text-sm font-semibold max-w-[240px] truncate">
+            {{ user.email|default:user.username }}
+          </div>
+          <a href="{% url 'account_logout' %}"
+             class="px-4 py-2 rounded-2xl glass font-semibold hover:shadow-glow">
+            Выйти
+          </a>
+        {% else %}
+          <!-- ВАЖНО: идём на наш безопасный URL -->
+          <a href="{% url 'accounts:google_login' %}"
+             class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl btn-primary text-white font-semibold shadow-glow">
+            Войти через Google
+          </a>
+        {% endif %}
+
+        <button id="themeBtn" class="ml-1 px-3 py-2 rounded-2xl glass hover:shadow-glow" type="button">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+
+      <!-- Mobile theme only -->
+      <button id="themeBtnMobile" class="md:hidden px-3 py-2 rounded-2xl glass hover:shadow-glow" type="button">
+        <span id="themeIconMobile">☾</span>
+      </button>
+
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-8">
+  {% if messages %}
+    <div class="mb-5 space-y-2">
+      {% for message in messages %}
+        <div class="glass rounded-2xl px-4 py-3 text-sm font-semibold">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+  const root = document.documentElement;
+
+  function applySavedTheme(){
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") root.classList.add("dark");
+    else root.classList.remove("dark");
+  }
+  applySavedTheme();
+
+  function syncIcons(){
+    const dark = root.classList.contains("dark");
+    const a = document.getElementById("themeIcon");
+    const b = document.getElementById("themeIconMobile");
+    if (a) a.textContent = dark ? "☀" : "☾";
+    if (b) b.textContent = dark ? "☀" : "☾";
+  }
+  syncIcons();
+
+  function toggleTheme(){
+    root.classList.toggle("dark");
+    localStorage.setItem("theme", root.classList.contains("dark") ? "dark" : "light");
+    syncIcons();
+  }
+
+  const btn = document.getElementById("themeBtn");
+  const btnm = document.getElementById("themeBtnMobile");
+  if (btn) btn.addEventListener("click", toggleTheme);
+  if (btnm) btnm.addEventListener("click", toggleTheme);
+</script>
+
+</body>
+</html>

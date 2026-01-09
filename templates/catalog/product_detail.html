@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — CellLaptop{% endblock %}
+
+{% block content %}
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="glass rounded-3xl overflow-hidden shadow-glow">
+      {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-full h-[420px] object-cover" />
+      {% else %}
+        <div class="w-full h-[420px] flex items-center justify-center bg-gradient-to-br from-indigo-500/20 via-emerald-500/15 to-pink-500/20">
+          <div class="text-center">
+            <div class="text-4xl font-black tracking-tight">No Image</div>
+            <div class="text-sm text-slate-600 dark:text-slate-300">Добавь фото в админке</div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="glass rounded-3xl p-6 shadow-soft">
+      <div class="flex items-start justify-between gap-4">
+        <h1 class="text-3xl font-extrabold tracking-tight">{{ product.title }}</h1>
+        {% if product.in_stock %}
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+            В наличии
+          </span>
+        {% else %}
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+            Нет в наличии
+          </span>
+        {% endif %}
+      </div>
+
+      <div class="mt-4">
+        <div class="text-slate-500 dark:text-slate-400 text-sm">Цена</div>
+        <div class="text-3xl font-extrabold tracking-tight">
+          {{ product.price }}
+          {% if product.old_price %}
+            <span class="ml-2 text-base line-through text-slate-400">{{ product.old_price }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">CPU</div>
+          <div class="font-semibold">{{ product.cpu }}</div>
+        </div>
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">GPU</div>
+          <div class="font-semibold">{{ product.gpu }}</div>
+        </div>
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">RAM</div>
+          <div class="font-semibold">{{ product.ram_gb }} GB</div>
+        </div>
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">SSD</div>
+          <div class="font-semibold">{{ product.storage_gb }} GB</div>
+        </div>
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">Экран</div>
+          <div class="font-semibold">{{ product.screen_inches }}"</div>
+        </div>
+        <div class="glass rounded-2xl p-3 shadow-soft">
+          <div class="text-slate-500 dark:text-slate-400 text-xs">Бренд</div>
+          <div class="font-semibold">{{ product.brand }}</div>
+        </div>
+      </div>
+
+      {% if product.description %}
+        <div class="mt-5">
+          <div class="text-sm text-slate-500 dark:text-slate-400 mb-1">Описание</div>
+          <div class="text-slate-700 dark:text-slate-200 leading-relaxed">{{ product.description }}</div>
+        </div>
+      {% endif %}
+
+      <div class="mt-6 flex gap-2">
+        <a href="{% url 'catalog:cart_add' product.id %}"
+           class="px-5 py-3 rounded-2xl btn-primary text-white font-semibold shadow-glow">
+          Добавить в корзину
+        </a>
+        <a href="/" class="px-5 py-3 rounded-2xl glass font-semibold shadow-soft hover:shadow-glow">
+          Назад в каталог
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

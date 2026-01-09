@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Каталог — CellLaptop{% endblock %}
+
+{% block content %}
+  <!-- Hero -->
+  <section class="mb-7">
+    <div class="glass rounded-3xl p-6 md:p-8 shadow-glow">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+            Новая витрина • Premium UI
+          </div>
+          <h1 class="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight">
+            Каталог ноутбуков
+          </h1>
+          <p class="mt-2 text-slate-600 dark:text-slate-300 max-w-2xl">
+            Подбор по бренду, CPU, RTX, RAM и цене. Добавляй в корзину и оформляй заказ за минуту.
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <a href="{% url 'catalog:cart' %}"
+             class="px-4 py-2 rounded-2xl btn-secondary glass shadow-soft font-semibold">
+            Корзина
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mb-5">
+    <div class="flex flex-wrap gap-2">
+      <a href="/" class="px-4 py-2 rounded-2xl glass shadow-soft font-semibold hover:shadow-glow">
+        Все
+      </a>
+      {% for c in categories %}
+        <a href="{{ c.get_absolute_url }}"
+           class="px-4 py-2 rounded-2xl glass shadow-soft font-semibold hover:shadow-glow">
+          {{ c.name }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <section>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for p in products %}
+        <div class="group rounded-3xl glass shadow-soft hover:shadow-glow overflow-hidden">
+          <!-- Image -->
+          <div class="relative">
+            {% if p.image %}
+              <img src="{{ p.image.url }}" alt="{{ p.title }}"
+                   class="h-52 w-full object-cover group-hover:scale-[1.03]" />
+            {% else %}
+              <div class="h-52 w-full flex items-center justify-center bg-gradient-to-br from-indigo-500/20 via-emerald-500/15 to-pink-500/20">
+                <div class="text-center">
+                  <div class="text-3xl font-black tracking-tight">Laptop</div>
+                  <div class="text-xs text-slate-600 dark:text-slate-300">
+                    Изображение отсутствует
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="absolute top-3 left-3 flex gap-2">
+              {% if p.in_stock %}
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  В наличии
+                </span>
+              {% else %}
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+                  Нет в наличии
+                </span>
+              {% endif %}
+              {% if p.old_price %}
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+                  Скидка
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="p-5">
+            <a href="{{ p.get_absolute_url }}"
+               class="block text-lg font-extrabold tracking-tight hover:opacity-90">
+              {{ p.title }}
+            </a>
+
+            <div class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <span class="font-semibold">{{ p.brand }}</span>
+              <span class="mx-1">•</span>
+              {{ p.cpu }}
+              <span class="mx-1">•</span>
+              RAM {{ p.ram_gb }}GB
+              <span class="mx-1">•</span>
+              SSD {{ p.storage_gb }}GB
+            </div>
+
+            <!-- PRICE -->
+            <div class="mt-4">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Цена</div>
+              <div class="flex items-end gap-3">
+                <div class="text-2xl font-extrabold tracking-tight leading-none">
+                  {{ p.price }}
+                </div>
+                {% if p.old_price %}
+                  <div class="text-sm line-through text-slate-400">
+                    {{ p.old_price }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- BUTTONS (ALWAYS FIT) -->
+            <div class="mt-4 grid grid-cols-3 gap-2">
+              <a href="{% url 'catalog:cart_add' p.id %}"
+                 class="col-span-2 h-11 inline-flex items-center justify-center rounded-2xl
+                        btn-primary text-white font-semibold shadow-glow whitespace-nowrap">
+                В корзину
+              </a>
+
+              <a href="{{ p.get_absolute_url }}"
+                 class="col-span-1 h-11 inline-flex items-center justify-center rounded-2xl
+                        glass font-semibold shadow-soft hover:shadow-glow whitespace-nowrap">
+                Подробнее
+              </a>
+            </div>
+
+          </div>
+        </div>
+      {% empty %}
+        <div class="glass rounded-3xl p-8 shadow-soft">
+          <div class="text-xl font-bold">Ничего не найдено</div>
+          <div class="text-slate-600 dark:text-slate-300 mt-1">
+            Попробуй другой запрос или категорию.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
